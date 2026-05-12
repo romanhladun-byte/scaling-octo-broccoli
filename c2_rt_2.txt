@@ -1,0 +1,80 @@
+"""
+Самостійна робота. REST API з FastAPI, SQLAlchemy та PostgreSQL
+API сервісу оренди автомобілів
+
+Реалізуйте REST API для управління автомобілями сервісу оренди
+із збереженням даних у PostgreSQL через SQLAlchemy.
+
+=== Структура проєкту ===
+
+  project/
+  ├── main.py          — створення FastAPI-додатку, підключення роутерів
+  ├── database.py      — налаштування SQLAlchemy (engine, SessionLocal, Base, get_db)
+  ├── models.py        — SQLAlchemy-моделі (ORM-класи таблиць)
+  ├── schemas.py       — Pydantic-схеми (створення, оновлення, відповідь)
+  ├── service.py       — бізнес-логіка (CRUD, фільтрація, агрегація)
+  ├── routers/
+  │   └── cars.py      — ендпоінти для автомобілів (APIRouter)
+  └── init.sql         — SQL-скрипт для створення таблиць та індексів у БД
+
+=== Модель даних ===
+
+Car:
+  - id: int (primary key, автоінкремент)
+  - brand: str — марка автомобіля
+  - model: str — модель автомобіля
+  - body_type: str — "sedan", "suv", "hatchback", "coupe" або "minivan"
+  - fuel_type: str — "petrol", "diesel", "electric" або "hybrid"
+  - daily_price: float — вартість оренди за добу
+  - mileage_km: int — пробіг у кілометрах
+  - rating: float — середній рейтинг авто (0.0 - 5.0)
+  - is_available: bool — чи доступний для оренди
+
+=== Валідація (Pydantic-схеми) ===
+
+  - body_type — лише "sedan", "suv", "hatchback", "coupe", "minivan" (Literal)
+  - fuel_type — лише "petrol", "diesel", "electric", "hybrid" (Literal)
+  - brand — від 2 до 50 символів (Field з min_length, max_length)
+  - model — від 1 до 50 символів (Field з min_length, max_length)
+  - daily_price — строго більше 0 (Field з gt)
+  - mileage_km — 0 або більше (Field з ge)
+  - rating — від 0.0 до 5.0 включно (Field з ge, le)
+  - is_available — за замовчуванням True (Field з default)
+  - rating — за замовчуванням 0.0 (Field з default)
+
+=== Зберігання даних (SQLAlchemy + PostgreSQL) ===
+
+  - Використайте PostgreSQL як БД (postgresql://user:password@localhost:5432/dbname)
+  - Підключіть драйвер psycopg2 (або psycopg) для роботи з PostgreSQL
+  - Створіть Base, engine та SessionLocal у database.py
+  - Реалізуйте dependency get_db() для отримання сесії
+  - Опишіть SQLAlchemy-модель Car у models.py (окремо від Pydantic-схем)
+  - Усі операції з БД виконуються через сесію, передану через Depends(get_db)
+
+=== Створення таблиць ===
+
+  - Підготуйте файл init.sql зі скриптом створення таблиці cars
+  - Скрипт має містити:
+      - CREATE TABLE з усіма полями та типами
+      - PRIMARY KEY на id з автоінкрементом (SERIAL)
+      - DEFAULT-значення для is_available та rating
+  - Запуск скрипта виконується вручну
+  - Додаток НЕ створює таблиці автоматично — лише підключається до існуючих
+
+=== Функціональність ===
+
+  - CRUD операції для автомобілів
+  - Фільтрація списку за brand, body_type, fuel_type та is_available (query-параметри)
+  - Фільтрація за діапазоном ціни (query-параметри min_price, max_price)
+  - Фільтрація за мінімальним рейтингом (query-параметр min_rating)
+  - Пошук за моделлю (query-параметр search, без урахування регістру)
+  - Сортування результатів (query-параметр sort_by зі значеннями
+    "price_asc", "price_desc", "rating_desc", "mileage_asc")
+  - Ендпоінт для перемикання is_available (toggle)
+  - Ендпоінт для оновлення рейтингу авто (приймає нове значення rating)
+  - Ендпоінт для статистики по типах кузова:
+    {"body_type": str, "count": int, "avg_daily_price": float,
+     "avg_rating": float, "available": int}
+  - Ендпоінт для статистики по типах палива:
+    {"fuel_type": str, "count": int, "avg_daily_price": float, "available": int}
+"""
